@@ -1,0 +1,5 @@
+[
+  {"caption": "diffwc: Toggle comment cards", "command": "diffwc_toggle_cards"},
+  {"caption": "diffwc: Fold move hunks", "command": "diffwc_fold_moves"},
+  {"caption": "diffwc: Unfold all", "command": "diffwc_unfold_all"}
+]

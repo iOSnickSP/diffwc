@@ -1,0 +1,50 @@
+%YAML 1.2
+---
+name: diffwc
+file_extensions:
+  - diffwc
+scope: source.diffwc
+
+contexts:
+  main:
+    - match: ^#!diffwc.*$
+      scope: comment.line.shebang.diffwc
+    - match: ^(#%)\s+([A-Za-z][\w-]*)(:)(?=\s)
+      captures:
+        1: punctuation.definition.comment.diffwc
+        2: keyword.other.metadata.diffwc
+        3: punctuation.separator.diffwc
+      push:
+        - meta_scope: meta.metadata.diffwc
+        - match: $
+          pop: true
+        - match: .+
+          scope: string.unquoted.diffwc
+    - match: ^(#%)\s*(\[)([A-Za-z]+)(\])
+      captures:
+        1: punctuation.definition.comment.diffwc
+        2: punctuation.section.brackets.begin.diffwc
+        3: entity.name.tag.diffwc
+        4: punctuation.section.brackets.end.diffwc
+      push:
+        - meta_scope: meta.annotation.diffwc
+        - match: $
+          pop: true
+        - match: .+
+          scope: comment.line.annotation.diffwc
+    - match: ^#%.*$
+      scope: comment.line.diffwc
+    - match: ^(?:diff --git|index |old mode |new mode |similarity |dissimilarity |rename |copy |new file|deleted file|Binary ).*$
+      scope: meta.diff.header.diffwc
+    - match: ^(?:---|\+\+\+)\s.*$
+      scope: meta.diff.header.from-file.diffwc
+    - match: ^@@.*@@.*$
+      scope: meta.diff.range.diffwc markup.changed.diffwc
+    - match: ^\+.*$
+      scope: markup.inserted.diff.diffwc
+    - match: ^-.*$
+      scope: markup.deleted.diff.diffwc
+    - match: ^\\.*$
+      scope: comment.line.diffwc
+    - match: ^.*$
+      scope: text.plain.diffwc

@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diffwc"
+version = "0.1.0"
+description = "Diff with comments: a unified-diff superset that carries machine-writable rationale per change."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Sergei Vikhlyaev" }]
+requires-python = ">=3.8"
+keywords = ["diff", "code-review", "agents", "annotations", "unified-diff"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Version Control",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/iOSnickSP/diffwc"
+Repository = "https://github.com/iOSnickSP/diffwc"
+Issues = "https://github.com/iOSnickSP/diffwc/issues"
+
+[project.scripts]
+diffwc = "diffwc:main"
+
+[tool.setuptools]
+packages = ["diffwc"]
