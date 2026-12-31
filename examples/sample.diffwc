@@ -2,38 +2,43 @@
 #% title: Example — split price calculation
 #% author: Sergei Vikhlyaev
 #% summary: Synthetic sample showing diffwc tags. Not real production code.
-#% legend: merge=merge move=relocate inline=inline doc=comment ws=whitespace
 
 #% [note] One file, a small refactor to demonstrate the format.
 diff --git a/src/pricing.py b/src/pricing.py
-index 1111111..2222222 100644
+index 5379b17..4f96e01 100644
 --- a/src/pricing.py
 +++ b/src/pricing.py
 #% [doc] Clarify the module docstring; no behavior change.
-@@ -1,4 +1,4 @@
+@@ -1,2 +1,2 @@
 -"""Pricing helpers."""
 +"""Pricing: subtotal, discount and total helpers."""
  
- TAX = 0.2
- 
-#% [inline] Fold the one-line helper _round2 into its only caller; drop the indirection.
-@@ -7,12 +7,10 @@ TAX = 0.2
- def total(items, discount):
+#% [inline] Fold the one-line helper _round2 into its only caller, total; drop the indirection.
+@@ -7,10 +7,6 @@ def total(items, discount):
      subtotal = sum(i.price * i.qty for i in items)
 -    subtotal = _round2(subtotal)
 +    subtotal = round(subtotal, 2)
      if discount:
-         subtotal *= (1 - discount)
+#% [risk] Behavior change: a discount above 100% now gives 0, not a negative total.
+-        subtotal *= (1 - discount)
 -    return _round2(subtotal * (1 + TAX))
+-
 -
 -def _round2(x):
 -    return round(x, 2)
++        subtotal *= (1 - min(discount, 1))
 +    return round(subtotal * (1 + TAX), 2)
-#% [move] Relocate apply_coupon next to total, its only caller at line:7; body unchanged.
-@@ -25,6 +23,9 @@ def format_money(v):
-     return f"${v:.2f}"
  
-+def apply_coupon(total, code):
-+    return total - COUPONS.get(code, 0)
+#% [move] Relocate is_free below apply_coupon, so COUPONS at line:18 sits next to its only reader; body unchanged.
+@@ -24,7 +20,7 @@ COUPONS = {"SAVE5": 5.0}
+ 
+-def is_free(total):
+-    return total <= 0
+-
+-
+ def apply_coupon(total, code):
+     return total - COUPONS.get(code, 0)
 +
- COUPONS = {"SAVE5": 5.0}
++
++def is_free(total):
++    return total <= 0

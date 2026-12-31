@@ -7,6 +7,7 @@ TAGCOL = {
     "merge": "#e3b341", "move": "#6ea8ff", "inline": "#7ee787",
     "doc": "#d2a8ff", "ws": "#9aa4af", "lint": "#9aa4af",
     "risk": "#ff7b72", "note": "#9aa4af",
+    "suggest": "#66cc8c",
 }
 
 _phantoms = {}

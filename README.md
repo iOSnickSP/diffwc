@@ -1,15 +1,18 @@
+<img src="docs/logo.svg" alt="" width="120">
+
 # diffwc
 
-> Diff with comments — a unified-diff superset that carries the *why* of each change.
+> Diff with comments — a unified diff that carries the *why* of each change, and
+> a checker that tells you which of those reasons are provably true.
 
 [![CI](https://github.com/iOSnickSP/diffwc/actions/workflows/ci.yml/badge.svg)](https://github.com/iOSnickSP/diffwc/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://www.python.org/)
 
 A `.diffwc` file is an ordinary unified diff with structured, machine-writable
-rationale attached to any file, hunk, or line. Every diff tool still reads it —
-the comments are column-0 `#%` lines it ignores — while an agent or a reviewer
-parses them to recover intent.
+rationale attached to any file, hunk, or line, in column-0 `#%` lines. The agent
+that wrote the change writes the reasons; `diffwc check` verifies what a machine
+can verify, and the reviewer reads the rest.
 
 ## Preview
 
@@ -24,13 +27,29 @@ Code review and agent-to-agent handoff need intent, not just the delta. diffwc
 targets the seam **dev → agent1 → agent2 / reviewer**: one side writes the diff
 and the reasons, the other reads them without re-deriving intent.
 
+An agent's explanation is a claim, not evidence: it comes from the same author as
+the code, and a confident wrong reason misleads a reviewer. So diffwc checks it:
+
+    $ git diff | diffwc check change.diffwc --against -
+    FAILED    src/a.py:23  [move] Relocate f; body unchanged. -- not a pure move: ...
+    review    src/a.py:7  [risk] A discount above 100% now gives 0.
+    verified  src/b.py:4  [ws] Reindent.
+    FAIL: 0 error(s), 1 false claim(s), 1 verified, 1 for the reviewer
+
+### Where it fits
+Many tools let a human comment on an agent's diff and send the comments back.
+diffwc is not another review UI. It is the file that goes the other way: from
+the author of the change to whoever reviews it, readable without any particular
+tool, agent or forge, and usable as a CI gate.
+
 ## Features
 
 - Plain text, a strict **superset of unified diff** (any `.diff` is already valid).
 - Per-file / per-hunk / per-line comments with a small tag vocabulary:
-  `merge`, `move`, `inline`, `doc`, `ws`, `lint`, `risk`, `note`.
-- Dependency-free reference parser + CLI: terminal renderer, validator, and a
-  stub generator.
+  `merge`, `move`, `inline`, `doc`, `ws`, `lint`, `risk`, `suggest`, `note`.
+- `check`: every hunk explained, the diff unaltered, `move` and `ws` claims true.
+- Dependency-free reference parser + CLI: terminal renderer, validator,
+  checker, and a stub generator.
 - Sublime Text package: syntax highlighting, inline comment cards, and a command
   to fold `move` hunks so you read only the substantive changes.
 
@@ -50,6 +69,8 @@ Or run straight from a clone (no dependencies):
     diffwc validate change.diffwc             # structural check
     diffwc --version                          # tool version and format version
     git diff | diffwc stub > change.diffwc    # skeleton to fill with rationale
+    git diff | diffwc check change.diffwc --against -   # verify the filled file
+    diffwc strip change.diffwc | git apply    # back to a plain patch
 
 (`python -m diffwc ...` works without installing.)
 
