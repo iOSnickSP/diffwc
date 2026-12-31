@@ -10,6 +10,7 @@ __pycache__/
 
 # Swift (SPM)
 .build/
+editors/macos/build/
 .swiftpm/
 
 # diffwc AI bridge (local thread state)

@@ -32,8 +32,8 @@ is written back as it was read.
 file. Nothing is sent until you submit a prompt; prompts, and whatever files
 Claude reads to answer them, then go to Anthropic under your own account.
 The app pre-approves only the `Read` tool, but your own Claude Code permission
-settings still apply. The thread id is stored in `.diffwc-session/` next to the
-file and is shared by all `.diffwc` files in that folder.
+settings still apply. Each file has its own thread; the ids are stored in
+`.diffwc-session/` next to it.
 
 ## Tests
 
@@ -44,8 +44,12 @@ file and is shared by all `.diffwc` files in that folder.
     swift build -c release
     .build/release/DiffwcViewer path/to/change.diffwc
 
-This produces a plain executable, not a signed `.app` bundle. Wrapping it in a
-bundle for the Dock is on the roadmap.
+## App bundle
+
+    ./make-app.sh
+
+This builds `build/diffwc.app`, with the icon, for use on your own Mac. It is
+signed ad hoc, not notarized.
 
 ## Layout
 
