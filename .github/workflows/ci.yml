@@ -20,3 +20,11 @@ jobs:
         run: python -m unittest discover -s tests -t . -v
       - name: Validate the sample
         run: python -m diffwc validate examples/sample.diffwc
+
+  macos-viewer:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the viewer
+        run: swift test
+        working-directory: editors/macos

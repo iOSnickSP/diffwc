@@ -29,7 +29,7 @@ index 1111111..2222222 100644
 -def _round2(x):
 -    return round(x, 2)
 +    return round(subtotal * (1 + TAX), 2)
-#% [move] Relocate apply_coupon next to total (its only caller); body unchanged.
+#% [move] Relocate apply_coupon next to total, its only caller at line:7; body unchanged.
 @@ -25,6 +23,9 @@ def format_money(v):
      return f"${v:.2f}"
  

@@ -7,3 +7,10 @@ __pycache__/
 .venv/
 .omc/
 *.egg-info/
+
+# Swift (SPM)
+.build/
+.swiftpm/
+
+# diffwc AI bridge (local thread state)
+.diffwc-session/
