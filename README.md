@@ -11,6 +11,13 @@ rationale attached to any file, hunk, or line. Every diff tool still reads it �
 the comments are column-0 `#%` lines it ignores — while an agent or a reviewer
 parses them to recover intent.
 
+## Preview
+
+The Sublime Text package renders each comment as an inline card above the line,
+hunk, or file it annotates, colored by tag:
+
+![diffwc in Sublime Text — comments as inline cards](docs/sublime-cards.png)
+
 ## Why
 
 Code review and agent-to-agent handoff need intent, not just the delta. diffwc
@@ -41,6 +48,7 @@ Or run straight from a clone (no dependencies):
 
     diffwc view examples/sample.diffwc        # colored terminal render
     diffwc validate change.diffwc             # structural check
+    diffwc --version                          # tool version and format version
     git diff | diffwc stub > change.diffwc    # skeleton to fill with rationale
 
 (`python -m diffwc ...` works without installing.)
@@ -62,9 +70,11 @@ Full spec: [SPEC.md](SPEC.md).
 
 ## Editors
 
-- **Sublime Text** — [`editors/sublime/`](editors/sublime/) (install by symlinking
-  into your Packages directory; see its README).
-- A native macOS viewer is on the roadmap.
+- **Sublime Text** — [`editors/sublime/`](editors/sublime/) (syntax highlighting
+  and inline comment cards; install by symlinking into your Packages directory).
+- **macOS viewer** — [`editors/macos/`](editors/macos/) (native SwiftUI, two-pane
+  diff + comments in the Xcode "blame" layout, comment editing, experimental AI
+  chat; `swift run DiffwcViewer file.diffwc`).
 
 ## Project layout
 
@@ -72,6 +82,7 @@ Full spec: [SPEC.md](SPEC.md).
     diffwc/             reference parser + CLI (stdlib only)
     examples/           synthetic samples
     editors/sublime/    Sublime Text package
+    editors/macos/      native SwiftUI viewer
     tests/              unittest suite
 
 ## Contributing
