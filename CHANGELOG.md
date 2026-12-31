@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The format is based on
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-31
 ### Added
 - macOS viewer: a file list with the number of risks in each file, and N / P to
   walk through the risks.
@@ -84,7 +86,8 @@ The format is unchanged (v1).
   cards, and a command to fold `move` hunks.
 - Test suite (`tests/`) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/iOSnickSP/diffwc/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/iOSnickSP/diffwc/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/iOSnickSP/diffwc/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/iOSnickSP/diffwc/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/iOSnickSP/diffwc/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iOSnickSP/diffwc/compare/v0.1.0...v0.2.0
