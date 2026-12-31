@@ -6,6 +6,31 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+### Added
+- `diffwc check`: requires a rationale for every hunk, verifies `move` and `ws`
+  claims against the diff, and lists the claims left for the reviewer. With
+  `--against` it also fails if the diff itself was altered.
+- `diffwc strip`: the plain diff, byte for byte.
+- Project logo, app icon, and `editors/macos/make-app.sh`, which builds a local
+  `diffwc.app`.
+- `suggest` tag, for a reviewer's proposal back to the author. Older readers show
+  it as `note`, so the format stays v1.
+
+### Changed
+- `validate` now rejects hunks whose line counts do not match their header, and
+  comments that attach to nothing. It accepts renames and other files without
+  hunks; `check` requires a rationale for those.
+- The macOS viewer offers only the tags defined in the spec, and keeps a separate
+  AI chat thread for each file.
+
+### Fixed
+- Deleted lines starting with `-- ` (SQL, Lua) were taken for file headers and
+  dropped.
+- Plain multi-file diffs without `diff --git` lines were merged into one file.
+- The docs claimed every diff tool ignores the comments; `git apply` does not.
+- `examples/sample.diffwc` was not a valid patch, and its `move` claim was false.
+
 ## [0.2.0] - 2026-12-31
 ### Added
 - Native macOS viewer (`editors/macos/`): diff and comments side by side,
@@ -30,6 +55,7 @@ The format is unchanged (v1).
   cards, and a command to fold `move` hunks.
 - Test suite (`tests/`) and GitHub Actions CI.
 
-[Unreleased]: https://github.com/iOSnickSP/diffwc/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/iOSnickSP/diffwc/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/iOSnickSP/diffwc/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/iOSnickSP/diffwc/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/iOSnickSP/diffwc/releases/tag/v0.1.0
