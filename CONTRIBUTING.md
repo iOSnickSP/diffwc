@@ -28,6 +28,6 @@ Two independent numbers:
   whole repo: CLI, library and editors. Before 1.0, a minor bump may break the
   CLI or Python API.
 
-To release: bump `__version__`, move the `Unreleased` notes in `CHANGELOG.md`
-under the new version (a test checks that they match), commit, then tag the
+To release: bump `__version__` and the version in `.claude-plugin/plugin.json`, move the `Unreleased` notes in `CHANGELOG.md`
+under the new version (tests check that all three match), commit, then tag the
 commit `vX.Y.Z` and push the tag.

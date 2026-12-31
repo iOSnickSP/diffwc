@@ -1,0 +1,10 @@
+{
+  "name": "diffwc",
+  "version": "0.3.0",
+  "description": "Hand over code changes with a rationale for every hunk, checked against the diff.",
+  "author": { "name": "Sergei Vikhlyaev" },
+  "homepage": "https://github.com/iOSnickSP/diffwc",
+  "repository": "https://github.com/iOSnickSP/diffwc",
+  "license": "MIT",
+  "keywords": ["diff", "code-review", "agents"]
+}

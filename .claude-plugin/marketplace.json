@@ -1,0 +1,11 @@
+{
+  "name": "diffwc",
+  "owner": { "name": "Sergei Vikhlyaev" },
+  "plugins": [
+    {
+      "name": "diffwc",
+      "source": "./",
+      "description": "Hand over code changes with a rationale for every hunk, checked against the diff."
+    }
+  ]
+}

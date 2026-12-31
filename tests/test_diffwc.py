@@ -1,3 +1,4 @@
+import json
 import os
 import re
 import shutil
@@ -175,6 +176,11 @@ class VersionTest(unittest.TestCase):
         with open(os.path.join(HERE, os.pardir, "CHANGELOG.md"), encoding="utf-8") as fh:
             latest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", fh.read(), re.M).group(1)
         self.assertEqual(latest, diffwc.__version__)
+
+    def test_claude_plugin_matches_package(self):
+        path = os.path.join(HERE, os.pardir, ".claude-plugin", "plugin.json")
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(json.load(fh)["version"], diffwc.__version__)
 
 
 if __name__ == "__main__":

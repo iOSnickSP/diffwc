@@ -55,7 +55,10 @@ tool, agent or forge, and usable as a CI gate.
 
 ## Install
 
-    pip install git+https://github.com/iOSnickSP/diffwc
+    uv tool install git+https://github.com/iOSnickSP/diffwc
+
+`pipx install` works the same way, and so does plain `pip install` inside a
+virtual environment.
 
 Or run straight from a clone (no dependencies):
 
@@ -73,6 +76,17 @@ Or run straight from a clone (no dependencies):
     diffwc strip change.diffwc | git apply    # back to a plain patch
 
 (`python -m diffwc ...` works without installing.)
+
+## Claude Code
+
+The repository is also a Claude Code plugin. Its skill teaches the agent to write
+a `.diffwc` for its own change, run `diffwc check` before handing it over, and
+review the files others wrote:
+
+    /plugin marketplace add iOSnickSP/diffwc
+    /plugin install diffwc@diffwc
+
+Then ask for "a diffwc of this change", or run `/diffwc:diffwc`.
 
 ## Format
 
@@ -102,6 +116,7 @@ Full spec: [SPEC.md](SPEC.md).
     SPEC.md             format v1
     diffwc/             reference parser + CLI (stdlib only)
     examples/           synthetic samples
+    skills/diffwc/      Claude Code skill (plugin manifest in .claude-plugin/)
     editors/sublime/    Sublime Text package
     editors/macos/      native SwiftUI viewer
     tests/              unittest suite
