@@ -21,7 +21,11 @@ final class ChatModel: ObservableObject {
     let store: DocumentStore
     init(store: DocumentStore) { self.store = store }
 
+    // Called when another document opens: its chat starts from its own thread.
     func refreshThread() {
+        messages = []
+        queue = []
+        queued = 0
         threadId = store.path.flatMap { Bridge.load(diffwcPath: $0) }
     }
 
@@ -55,10 +59,11 @@ final class ChatModel: ObservableObject {
             let res = ChatDriver.run(prompt: prompt, cwd: cwd, resume: resume)
             await MainActor.run { [weak self] in
                 guard let self = self else { return }
-                self.messages.append(ChatMessage(role: .assistant, text: res.text))
-                if let sid = res.sessionId {
-                    self.threadId = sid
-                    Bridge.save(threadId: sid, diffwcPath: path)
+                if let sid = res.sessionId { Bridge.save(threadId: sid, diffwcPath: path) }
+                // The answer may arrive after the user has opened another file.
+                if self.store.path == path {
+                    self.messages.append(ChatMessage(role: .assistant, text: res.text))
+                    if let sid = res.sessionId { self.threadId = sid }
                 }
                 self.busy = false
                 self.pump()

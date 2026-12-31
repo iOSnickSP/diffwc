@@ -35,12 +35,8 @@ enum Palette {
         }
     }
 
-    // Tags carry two axes: change-type (merge/move/...) and code-domain
-    // (ui/net/data/...). The in-app AI can color a comment by meaning via a
-    // domain tag — ui = turquoise, etc.
-    static let changeTags = ["note", "doc", "inline", "move", "merge", "ws", "lint", "risk", "suggest"]
-    static let domainTags = ["ui", "net", "data", "logic", "perf", "security", "test"]
-    static var allTags: [String] { changeTags + domainTags }
+    // The reserved tags of SPEC.md. Anything else reads back as "note".
+    static let allTags = ["note", "doc", "inline", "move", "merge", "ws", "lint", "risk", "suggest"]
 
     static func tagColor(_ tag: String) -> Color {
         switch tag.lowercased() {
@@ -52,13 +48,6 @@ enum Palette {
         case "lint":     return Color(red: 0.95, green: 0.61, blue: 0.07)
         case "risk":     return Color(red: 0.90, green: 0.30, blue: 0.24)
         case "suggest":  return Color(red: 0.40, green: 0.80, blue: 0.55)
-        case "ui":       return Color(red: 0.00, green: 0.74, blue: 0.74)
-        case "net":      return Color(red: 0.20, green: 0.55, blue: 0.95)
-        case "data":     return Color(red: 0.78, green: 0.56, blue: 0.20)
-        case "logic":    return Color(red: 0.60, green: 0.45, blue: 0.90)
-        case "perf":     return Color(red: 0.95, green: 0.45, blue: 0.20)
-        case "security": return Color(red: 0.90, green: 0.25, blue: 0.35)
-        case "test":     return Color(red: 0.45, green: 0.70, blue: 0.45)
         default:         return Color(red: 0.45, green: 0.62, blue: 0.70)
         }
     }

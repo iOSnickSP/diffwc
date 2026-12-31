@@ -68,6 +68,7 @@ struct ContentView: View {
         }
         .onChange(of: store.path) { _ in chat.refreshThread() }
         .onAppear {
+            chat.refreshThread()
             NSApp.setActivationPolicy(.regular)
             NSApp.activate(ignoringOtherApps: true)
             DispatchQueue.main.async { NSApp.windows.first?.makeKeyAndOrderFront(nil) }
