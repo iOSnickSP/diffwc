@@ -7,6 +7,9 @@ import sys
 import re
 import argparse
 
+__version__ = "0.2.0"
+FORMAT_VERSION = 1  # the "v1" in "#!diffwc v1"; see SPEC.md
+
 TAGS = {"merge", "move", "inline", "doc", "ws", "lint", "risk", "note"}
 
 RESET = "\033[0m"; DIM = "\033[2m"; BOLD = "\033[1m"
@@ -210,7 +213,7 @@ def render_ansi(doc, color=True):
 
 
 def stub(diff_text):
-    out = ["#!diffwc v1"]
+    out = ["#!diffwc v%d" % FORMAT_VERSION]
     for raw in diff_text.split("\n"):
         if raw.startswith("diff --git"):
             out.append("#% [note] TODO: what this file change is for")
@@ -222,6 +225,8 @@ def stub(diff_text):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="diffwc", description="diff-with-comments tool")
+    ap.add_argument("--version", action="version",
+                    version="diffwc %s (format v%d)" % (__version__, FORMAT_VERSION))
     sub = ap.add_subparsers(dest="cmd", required=True)
     pv = sub.add_parser("view", help="render to the terminal")
     pv.add_argument("file")

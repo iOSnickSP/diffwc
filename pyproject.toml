@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diffwc"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Diff with comments: a unified-diff superset that carries machine-writable rationale per change."
 readme = "README.md"
 license = { text = "MIT" }
@@ -28,3 +28,6 @@ diffwc = "diffwc:main"
 
 [tool.setuptools]
 packages = ["diffwc"]
+
+[tool.setuptools.dynamic]
+version = { attr = "diffwc.__version__" }

@@ -18,3 +18,16 @@ No dependencies. Clone and run from the repo root:
 
 ## Commits
 One logical change per PR. Clear, present-tense subject lines.
+
+## Versioning
+Two independent numbers:
+
+- **Format version** (`#!diffwc v1`, `FORMAT_VERSION`) changes only when existing
+  readers would misread new files.
+- **Release version** (`__version__` in `diffwc/__init__.py`, SemVer) covers the
+  whole repo: CLI, library and editors. Before 1.0, a minor bump may break the
+  CLI or Python API.
+
+To release: bump `__version__`, move the `Unreleased` notes in `CHANGELOG.md`
+under the new version (a test checks that they match), commit, then tag the
+commit `vX.Y.Z` and push the tag.

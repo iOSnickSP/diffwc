@@ -1,4 +1,5 @@
 import os
+import re
 import unittest
 
 import diffwc
@@ -61,6 +62,13 @@ class CommentAttachmentTest(unittest.TestCase):
         text = "diff --git a/x b/x\n--- a/x\n+++ b/x\n#% [bogus] hi\n@@ -1 +1 @@\n-a\n+b\n"
         doc = diffwc.parse(text)
         self.assertEqual(doc.files[0].hunks[0].comment.tag, "note")
+
+
+class VersionTest(unittest.TestCase):
+    def test_changelog_latest_release_matches_package(self):
+        with open(os.path.join(HERE, os.pardir, "CHANGELOG.md"), encoding="utf-8") as fh:
+            latest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", fh.read(), re.M).group(1)
+        self.assertEqual(latest, diffwc.__version__)
 
 
 if __name__ == "__main__":
