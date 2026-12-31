@@ -107,9 +107,10 @@ Full spec: [SPEC.md](SPEC.md).
 
 - **Sublime Text** — [`editors/sublime/`](editors/sublime/) (syntax highlighting
   and inline comment cards; install by symlinking into your Packages directory).
-- **macOS viewer** — [`editors/macos/`](editors/macos/) (native SwiftUI, two-pane
-  diff + comments in the Xcode "blame" layout, comment editing, experimental AI
-  chat; `swift run DiffwcViewer file.diffwc`).
+- **macOS viewer** — [`editors/macos/`](editors/macos/) (native SwiftUI: comments
+  next to the code, a file list with risk counts, N / P to walk the risks,
+  comment editing, optional Claude Code chat;
+  `swift run DiffwcViewer file.diffwc`).
 
 ## Project layout
 

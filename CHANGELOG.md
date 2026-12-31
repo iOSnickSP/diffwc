@@ -5,6 +5,27 @@ All notable changes to this project are documented here. The format is based on
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- macOS viewer: a file list with the number of risks in each file, and N / P to
+  walk through the risks.
+- macOS viewer: an overview with the full summary, `base`, `head`, `legend` and
+  the number of comments per tag.
+- macOS viewer: open files from Finder, with `open -a`, by drag and drop, and from
+  Open Recent; Save As.
+- macOS viewer: follows changes that other programs make to the open file.
+
+### Changed
+- macOS viewer: comments are shown next to the code at full width instead of in a
+  narrow column. Long ones are shortened, except `risk` and `suggest`.
+- macOS viewer: comments are edited in a multi-line field, opened by a double
+  click or the pencil.
+
+### Fixed
+- macOS viewer: saving no longer silently overwrites changes made by another
+  program, and opening another file or quitting asks about unsaved edits.
+- macOS viewer: saving in the middle of an edit now includes the text being typed.
+- macOS viewer: a comment that was added and left empty is no longer saved.
+- macOS viewer: files in a diff without `diff --git` lines now have a header.
 
 ## [0.4.0] - 2026-12-31
 ### Added

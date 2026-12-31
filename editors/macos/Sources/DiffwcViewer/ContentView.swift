@@ -50,14 +50,27 @@ struct ContentView: View {
     @ObservedObject var store: DocumentStore
     @ObservedObject var chat: ChatModel
     @State private var chatHeight: CGFloat = 260
+    @State private var showFiles = true
 
     var body: some View {
         VStack(spacing: 0) {
-            HeaderBar(doc: store.document, filename: store.filename, isDirty: store.isDirty, chat: chat)
+            HeaderBar(store: store, chat: chat, showFiles: $showFiles)
             Divider()
+            if store.changedOnDisk {
+                DiskChangeBanner(store: store)
+                Divider()
+            }
             if let doc = store.document {
-                DiffPane(doc: doc, store: store, chat: chat)
-                    .frame(maxHeight: .infinity)
+                HSplitView {
+                    if showFiles {
+                        FileSidebar(store: store)
+                            .frame(minWidth: 240, idealWidth: 280, maxWidth: 420, maxHeight: .infinity)
+                    }
+                    DiffPane(doc: doc, store: store, chat: chat)
+                        .frame(minWidth: 480, maxWidth: .infinity, maxHeight: .infinity)
+                        .layoutPriority(1)
+                }
+                .frame(maxHeight: .infinity)
             } else {
                 EmptyState(store: store)
             }
@@ -66,47 +79,16 @@ struct ContentView: View {
                 ChatPane(chat: chat).frame(height: chatHeight)
             }
         }
+        .onDrop(of: [.fileURL], isTargeted: nil) { providers in
+            guard let p = providers.first else { return false }
+            _ = p.loadObject(ofClass: URL.self) { url, _ in
+                guard let url = url, url.isFileURL else { return }
+                DispatchQueue.main.async { store.open(path: url.path) }
+            }
+            return true
+        }
         .onChange(of: store.path) { _ in chat.refreshThread() }
-        .onAppear {
-            chat.refreshThread()
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
-            DispatchQueue.main.async { NSApp.windows.first?.makeKeyAndOrderFront(nil) }
-        }
-    }
-}
-
-struct HeaderBar: View {
-    let doc: Document?
-    let filename: String
-    let isDirty: Bool
-    @ObservedObject var chat: ChatModel
-
-    private var title: String {
-        if let t = doc?.metaValue("title") { return t }
-        return filename.isEmpty ? "diffwc" : filename
-    }
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).font(.headline)
-            if let s = doc?.metaValue("summary") {
-                Text(s).font(.subheadline).foregroundColor(.secondary).lineLimit(1)
-            }
-            Spacer()
-            if !filename.isEmpty {
-                Text(isDirty ? "\(filename) •" : filename)
-                    .font(.caption)
-                    .foregroundColor(isDirty ? .orange : .secondary)
-            }
-            Button { chat.open.toggle() } label: {
-                Label("AI", systemImage: "bubble.left.and.bubble.right")
-            }
-            .keyboardShortcut("j", modifiers: .command)
-            .help("Toggle AI chat (⌘J)")
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .onAppear { chat.refreshThread() }
     }
 }
 
@@ -116,7 +98,7 @@ struct EmptyState: View {
     var body: some View {
         VStack(spacing: 12) {
             Text("diffwc viewer").font(.title2)
-            Text("Open a .diffwc file: diff on the left, comments on the right.")
+            Text("Open a .diffwc file, or drop one here.")
                 .foregroundColor(.secondary)
             Button("Open…  ⌘O") { store.openPanel() }
         }
@@ -128,49 +110,60 @@ struct DiffPane: View {
     let doc: Document
     @ObservedObject var store: DocumentStore
     @ObservedObject var chat: ChatModel
-    @State private var highlightID: UUID?
+    @State private var highlightID: Int?
 
     var body: some View {
-        GeometryReader { geo in
-            let cw = min(max(geo.size.width * 0.34, 240), 460)
-            ScrollViewReader { proxy in
-                ScrollView(.vertical) {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(doc.rows.filter { $0.kind != .meta || !$0.comments.isEmpty }) { row in
-                            Group {
-                                if row.kind == .fileHeader {
-                                    FileHeaderRow(row: row, commentWidth: cw, store: store)
-                                } else {
-                                    DiffRowView(row: row, commentWidth: cw, store: store, chat: chat, isHighlighted: row.id == highlightID)
-                                }
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    OverviewView(doc: doc, store: store)
+                    ForEach(store.visibleRows) { row in
+                        Group {
+                            if row.kind == .fileHeader || row.kind == .meta {
+                                FileHeaderRow(row: row, store: store)
+                            } else {
+                                DiffRowView(row: row, store: store, chat: chat, isHighlighted: row.id == highlightID)
                             }
-                            .id(row.id)
                         }
+                        .id(row.id)
                     }
                 }
-                .environment(\.openURL, OpenURLAction { url in
-                    if url.scheme == "diffwc" {
-                        handleJump(url, proxy: proxy)
-                        return .handled
-                    }
-                    return .systemAction
-                })
+            }
+            .environment(\.openURL, OpenURLAction { url in
+                if url.scheme == "diffwc" {
+                    handleJump(url)
+                    return .handled
+                }
+                return .systemAction
+            })
+            .onChange(of: store.scrollRequest) { request in
+                if let r = request { scroll(to: r, proxy: proxy) }
             }
         }
     }
 
-    private func handleJump(_ url: URL, proxy: ScrollViewProxy) {
+    private func scroll(to request: ScrollRequest, proxy: ScrollViewProxy) {
+        let anchor: UnitPoint = request.toTop ? .top : .center
+        proxy.scrollTo(request.rowID, anchor: anchor)
+        // Rows get their real height only once they are on screen, so a long jump
+        // can land beside its target. The second call corrects that.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+            if store.scrollRequest == request { proxy.scrollTo(request.rowID, anchor: anchor) }
+        }
+        highlightID = request.rowID
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            if store.scrollRequest == request { highlightID = nil }
+        }
+    }
+
+    private func handleJump(_ url: URL) {
         guard url.host == "line",
               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
         let nStr = comps.queryItems?.first(where: { $0.name == "n" })?.value
         let fRaw = comps.queryItems?.first(where: { $0.name == "f" })?.value
         let f = (fRaw?.isEmpty ?? true) ? nil : fRaw
         guard let nStr = nStr, let n = Int(nStr), let id = store.rowID(forLine: n, file: f) else { return }
-        withAnimation { proxy.scrollTo(id, anchor: .center) }
-        highlightID = id
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-            if highlightID == id { highlightID = nil }
-        }
+        store.jump(to: id)
     }
 }
 
@@ -193,7 +186,6 @@ struct GutterCell: View {
 
 struct DiffRowView: View {
     let row: Row
-    let commentWidth: CGFloat
     @ObservedObject var store: DocumentStore
     @ObservedObject var chat: ChatModel
     let isHighlighted: Bool
@@ -205,7 +197,20 @@ struct DiffRowView: View {
         )
     }
 
+    // A hunk's comments go under its "@@" line, a line's comments above the line.
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if row.kind == .hunk {
+                line
+                CommentList(row: row, store: store)
+            } else {
+                CommentList(row: row, store: store)
+                line
+            }
+        }
+    }
+
+    private var line: some View {
         HStack(alignment: .top, spacing: 0) {
             GutterCell(oldLine: row.oldLine, newLine: row.newLine)
                 .background(Color.gray.opacity(0.07))
@@ -229,11 +234,6 @@ struct DiffRowView: View {
             .popover(isPresented: selectionShown, arrowEdge: .bottom) {
                 SelectionActions(rowID: row.id, store: store, chat: chat)
             }
-
-            Divider()
-
-            CommentCell(row: row, store: store)
-                .frame(width: commentWidth, alignment: .topLeading)
         }
         .background(isHighlighted ? Color.yellow.opacity(0.28) : Palette.diffBackground(row.kind))
     }
@@ -241,49 +241,43 @@ struct DiffRowView: View {
 
 struct FileHeaderRow: View {
     let row: Row
-    let commentWidth: CGFloat
     @ObservedObject var store: DocumentStore
 
-    private var displayName: String {
-        let t = row.text
-        if let r = t.range(of: " b/") { return String(t[r.upperBound...]) }
-        return row.file ?? t
-    }
+    // Nil for a header line that is on screen only because it has comments.
+    private var path: String? { store.files.first(where: { $0.id == row.id })?.path }
 
     var body: some View {
-        VStack(spacing: 0) {
-            Rectangle()
-                .fill(Color.primary.opacity(0.22))
-                .frame(height: 1)
-            HStack(alignment: .top, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
+            if let path = path {
+                Rectangle()
+                    .fill(Color.primary.opacity(0.22))
+                    .frame(height: 1)
                 HStack(spacing: 7) {
                     Image(systemName: "doc.text")
                         .foregroundColor(.secondary)
-                    Text(displayName)
+                    Text(path)
                         .fontWeight(.semibold)
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .help(path)
                     Spacer(minLength: 0)
                 }
                 .font(.system(.callout, design: .monospaced))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 7)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.secondary.opacity(0.12))
                 .contentShape(Rectangle())
                 .onTapGesture { store.addComment(toRow: row.id) }
-
-                Divider()
-
-                CommentCell(row: row, store: store)
-                    .frame(width: commentWidth, alignment: .topLeading)
+                .help("Add comment to this file")
             }
-            .background(Color.secondary.opacity(0.12))
+            CommentList(row: row, store: store)
         }
     }
 }
 
 struct SelectionActions: View {
-    let rowID: UUID
+    let rowID: Int
     @ObservedObject var store: DocumentStore
     @ObservedObject var chat: ChatModel
 
@@ -314,86 +308,6 @@ struct SelectionActions: View {
             }
         }
         .padding(10)
-    }
-}
-
-struct CommentCell: View {
-    let row: Row
-    @ObservedObject var store: DocumentStore
-
-    var body: some View {
-        if row.comments.isEmpty {
-            Color.clear.frame(maxWidth: .infinity, minHeight: 1)
-        } else {
-            VStack(alignment: .leading, spacing: 3) {
-                ForEach(row.comments) { c in
-                    CommentRowView(rowID: row.id, comment: c, file: row.file, store: store)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 2)
-            .padding(.horizontal, 8)
-        }
-    }
-}
-
-struct CommentRowView: View {
-    let rowID: UUID
-    let comment: Comment
-    let file: String?
-    @ObservedObject var store: DocumentStore
-    @State private var draft: String = ""
-    @FocusState private var focused: Bool
-
-    private var isEditing: Bool { store.editingCommentID == comment.id }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 6) {
-            Menu {
-                ForEach(Palette.allTags, id: \.self) { t in
-                    Button(t) {
-                        store.updateComment(rowID: rowID, commentID: comment.id, tag: t, text: isEditing ? draft : comment.text)
-                    }
-                }
-            } label: {
-                Text("[\(comment.tag)]")
-                    .font(.system(.caption, design: .monospaced).weight(.semibold))
-                    .foregroundColor(Palette.tagColor(comment.tag))
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-
-            if isEditing {
-                TextField("comment…", text: $draft)
-                    .textFieldStyle(.plain)
-                    .font(.system(.caption, design: .monospaced))
-                    .focused($focused)
-                    .onAppear { draft = comment.text; focused = true }
-                    .onSubmit { save(); store.editingCommentID = nil }
-                    .onChange(of: focused) { f in if !f { save() } }
-                Button {
-                    store.deleteComment(rowID: rowID, commentID: comment.id)
-                    store.editingCommentID = nil
-                } label: {
-                    Image(systemName: "trash")
-                }
-                .buttonStyle(.plain)
-                .foregroundColor(.secondary)
-            } else {
-                Text(linkifyComment(comment.text.isEmpty ? "(empty)" : comment.text, defaultFile: file))
-                    .font(.system(.caption, design: .monospaced))
-                    .foregroundColor(comment.text.isEmpty ? .secondary : .primary)
-                    .textSelection(.enabled)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .onTapGesture { store.editingCommentID = comment.id }
-            }
-        }
-    }
-
-    private func save() {
-        if draft != comment.text {
-            store.updateComment(rowID: rowID, commentID: comment.id, tag: comment.tag, text: draft)
-        }
     }
 }
 

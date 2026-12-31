@@ -72,14 +72,30 @@ enum Parser {
                 break
             }
 
-            rows.append(Row(kind: kind, text: line, comments: pending, oldLine: oldLine, newLine: newLine, file: curFile, hasCR: hasCR))
+            rows.append(Row(id: rows.count, kind: kind, text: line, comments: pending, oldLine: oldLine, newLine: newLine, file: curFile, hasCR: hasCR))
             pending.removeAll()
         }
 
         if !pending.isEmpty {
-            rows.append(Row(kind: .blank, text: "", comments: pending, oldLine: nil, newLine: nil, file: curFile))
+            rows.append(Row(id: rows.count, kind: .blank, text: "", comments: pending, oldLine: nil, newLine: nil, file: curFile))
         }
         return Document(magic: magic, meta: meta, rows: rows)
+    }
+
+    // Comment text can hold any line, but a continuation line that looks like
+    // "[tag] x" or "key: value" would read back as a comment or metadata of its
+    // own. One extra space keeps it a continuation.
+    static func protectContinuations(_ text: String) -> String {
+        let lines = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .components(separatedBy: "\n")
+        return lines.enumerated().map { i, line in
+            i > 0 && standsAlone(line) ? " " + line : line
+        }.joined(separator: "\n")
+    }
+
+    static func standsAlone(_ line: String) -> Bool {
+        parseComment(line) != nil || parseMeta(line) != nil
     }
 
     private static func isNameChar(_ c: Character) -> Bool {

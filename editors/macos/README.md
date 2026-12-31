@@ -1,8 +1,8 @@
 # diffwc — macOS viewer
 
-A small native SwiftUI viewer and comment editor for `.diffwc`. Two panes: the diff on the left,
-the comments on the right, aligned line for line and scrolling together — the
-Xcode "blame" layout.
+A small native SwiftUI viewer and comment editor for `.diffwc`. The summary comes
+first, each comment sits next to the code it explains, and the file list shows
+where the risks are.
 
 The viewer is one optional reader. The format stays plain text; nothing about
 `.diffwc` depends on this app.
@@ -18,13 +18,27 @@ The viewer is one optional reader. The format stays plain text; nothing about
     cd editors/macos
     swift run DiffwcViewer ../../examples/sample.diffwc
 
-Omit the path to start empty, then open a file with ⌘O.
+Omit the path to start empty, then open a file with ⌘O or drop it on the window.
+With the app bundle (below), double-click a `.diffwc` in Finder, or:
+
+    open -a build/diffwc.app ../../examples/sample.diffwc
+
+## Reading
+
+- **N** / **P** (or ⌘] / ⌘[) go to the next and previous `risk`.
+- Click a file in the list to jump to it. The red number counts its risks.
+- Long comments are shortened to three lines, except `risk` and `suggest`.
 
 ## Editing
 
-Click a line's gutter to add a comment, click a comment to edit it, press
-Return to commit it, then ⌘S to save. Only `#%` lines change: the diff itself
-is written back as it was read.
+Click a line's gutter, or a file name, to add a comment. Double-click a comment
+or use its pencil to edit it. Return starts a new line, ⌘↩ keeps the text, Esc
+drops the edit, and ⌘S saves the file. Only `#%` lines change: the diff itself is
+written back as it was read.
+
+The viewer follows the file. If another program changes it, the new version
+appears by itself, unless you have unsaved edits: then they stay, and saving asks
+before it overwrites anything.
 
 ## AI chat (experimental)
 
@@ -56,11 +70,14 @@ signed ad hoc, not notarized.
     Sources/DiffwcViewer/
       Model.swift          Row / Comment / Document
       Parser.swift         .diffwc -> Document
-      DocumentStore.swift  file loading, Open panel
+      DocumentStore.swift  open, save, edit, follow the file, navigate
+      Prompts.swift        the questions asked before edits are lost
       Writer.swift         Document -> .diffwc
       Palette.swift        diff + tag colors
       Highlighter.swift    Ruby syntax colors
       SelectableText.swift selectable diff line
-      ContentView.swift    two-pane layout, chat pane
+      ContentView.swift    window layout, diff rows, chat pane
+      HeaderViews.swift    header, overview, file list
+      CommentViews.swift   comment cards and their editor
       Chat*.swift, Bridge.swift  AI chat via the claude CLI
       DiffwcViewerApp.swift app entry

@@ -22,6 +22,20 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
+  <key>CFBundleDocumentTypes</key><array><dict>
+    <key>CFBundleTypeName</key><string>Diff with comments</string>
+    <key>CFBundleTypeRole</key><string>Editor</string>
+    <key>LSHandlerRank</key><string>Owner</string>
+    <key>LSItemContentTypes</key><array><string>io.github.iosnicksp.diffwc-document</string></array>
+  </dict></array>
+  <key>UTExportedTypeDeclarations</key><array><dict>
+    <key>UTTypeIdentifier</key><string>io.github.iosnicksp.diffwc-document</string>
+    <key>UTTypeDescription</key><string>Diff with comments</string>
+    <key>UTTypeConformsTo</key><array><string>public.utf8-plain-text</string></array>
+    <key>UTTypeTagSpecification</key><dict>
+      <key>public.filename-extension</key><array><string>diffwc</string></array>
+    </dict>
+  </dict></array>
 </dict></plist>
 PLIST
 codesign --force --sign - "$app"
