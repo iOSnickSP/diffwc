@@ -7,7 +7,7 @@ import sys
 import re
 import argparse
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 FORMAT_VERSION = 1  # the "v1" in "#!diffwc v1"; see SPEC.md
 
 TAGS = {"merge", "move", "inline", "doc", "ws", "lint", "risk", "note", "suggest"}
